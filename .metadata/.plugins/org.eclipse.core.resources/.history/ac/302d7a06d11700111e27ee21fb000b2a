@@ -1,0 +1,125 @@
+package main.java.com.ubo.tp.message.ihm;
+
+import main.java.com.ubo.tp.message.core.DataManager;
+import main.java.com.ubo.tp.message.datamodel.User;
+import main.java.com.ubo.tp.message.ihm.component.*;
+import main.java.com.ubo.tp.message.ihm.interactor.SendMessageInteractor;
+
+import javax.swing.*;
+import java.awt.*;
+
+/**
+ * Classe de la vue principale de l'application.
+ */
+public class MessageAppMainView extends JFrame {
+
+    // ---- Composants graphiques ----
+    private MessageListComponent messageListComponent;
+    private UserListComponent userListComponent;
+    private ChannelListComponent channelListComponent;
+    private MessageInputComponent messageInputComponent;
+
+    // ---- Données ----
+    private DataManager dataManager;
+    private User connectedUser;
+
+    /**
+     * Constructeur.
+     */
+    public MessageAppMainView(DataManager dataManager, User connectedUser) {
+        this.dataManager = dataManager;
+        this.connectedUser = connectedUser;
+        initUI();
+        registerObservers();
+        registerInteractors();
+    }
+
+    /**
+     * Initialisation de l'interface graphique.
+     */
+    private void initUI() {
+        // Configuration de la fenêtre principale
+        this.setTitle("MessageApp");
+        this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        this.setSize(1000, 700);
+        this.setMinimumSize(new Dimension(800, 500));
+        this.setLocationRelativeTo(null);
+        this.setLayout(new BorderLayout());
+
+        // ---- Barre de titre ----
+        JPanel topBar = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        topBar.setBackground(new Color(0, 102, 204));
+        topBar.setPreferredSize(new Dimension(0, 45));
+        JLabel appTitle = new JLabel("  💬 MessageApp  —  connecté en tant que @" 
+            + connectedUser.getUserTag());
+        appTitle.setFont(new Font("Arial", Font.BOLD, 14));
+        appTitle.setForeground(Color.WHITE);
+        topBar.add(appTitle);
+        this.add(topBar, BorderLayout.NORTH);
+
+        // ---- Panneau gauche : Canaux + Utilisateurs ----
+        JPanel leftPanel = new JPanel(new GridLayout(2, 1));
+        leftPanel.setPreferredSize(new Dimension(220, 0));
+        leftPanel.setBorder(BorderFactory.createMatteBorder(0, 0, 0, 1, Color.LIGHT_GRAY));
+
+        channelListComponent = new ChannelListComponent();
+        userListComponent = new UserListComponent();
+
+        leftPanel.add(channelListComponent);
+        leftPanel.add(userListComponent);
+        this.add(leftPanel, BorderLayout.WEST);
+
+        // ---- Panneau central : Messages + Saisie ----
+        JPanel centerPanel = new JPanel(new BorderLayout());
+
+        messageListComponent = new MessageListComponent();
+        messageInputComponent = new MessageInputComponent();
+
+        centerPanel.add(messageListComponent, BorderLayout.CENTER);
+        centerPanel.add(messageInputComponent, BorderLayout.SOUTH);
+        this.add(centerPanel, BorderLayout.CENTER);
+    }
+
+    /**
+     * Enregistrement des observateurs sur la base de données.
+     */
+    private void registerObservers() {
+        dataManager.addObserver(messageListComponent);
+        dataManager.addObserver(userListComponent);
+        dataManager.addObserver(channelListComponent);
+    }
+
+    /**
+     * Branchement des interacteurs.
+     */
+    private void registerInteractors() {
+        // Interacteur d'envoi de message
+        SendMessageInteractor sendInteractor = 
+            new SendMessageInteractor(dataManager, connectedUser);
+        messageInputComponent.setMessageSendListener(sendInteractor);
+
+        // Interacteur de sélection de canal
+        channelListComponent.setChannelSelectionListener(channel -> {
+            messageListComponent.clearMessages();
+            // Charger les messages du canal sélectionné
+            dataManager.getMessages().stream()
+                .filter(m -> m.getRecipient().equals(channel.getUuid()))
+                .forEach(m -> messageListComponent.notifyMessageAdded(m));
+        });
+
+        // Interacteur de sélection d'utilisateur
+        userListComponent.setUserSelectionListener(user -> {
+            messageListComponent.clearMessages();
+            // Charger les messages de l'utilisateur sélectionné
+            dataManager.getMessagesFrom(user)
+                .forEach(m -> messageListComponent.notifyMessageAdded(m));
+        });
+    }
+
+    /**
+     * Affiche la vue principale.
+     */
+    public void showView() {
+        this.setVisible(true);
+    }
+}

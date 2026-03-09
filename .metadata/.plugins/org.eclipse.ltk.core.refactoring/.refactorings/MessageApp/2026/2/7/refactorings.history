@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<session version="1.0">
+<refactoring accessors="true" comment="Delete element from project &apos;MessageApp&apos;&#x0D;&#x0A;- Original project: &apos;MessageApp&apos;&#x0D;&#x0A;- Original element: &apos;main.java.com.ubo.tp.message.core.database.ObserverConsole.java&apos;" description="Delete element" element1="/src&lt;main.java.com.ubo.tp.message.core.database{ObserverConsole.java" elements="1" flags="589830" id="org.eclipse.jdt.ui.delete" resources="0" stamp="1770646617305" subPackages="false" version="1.0"/>
+</session>

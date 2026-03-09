@@ -1,0 +1,38 @@
+package main.java.com.ubo.tp.message.ihm.interactor;
+
+import main.java.com.ubo.tp.message.core.DataManager;
+import main.java.com.ubo.tp.message.datamodel.Message;
+import main.java.com.ubo.tp.message.datamodel.User;
+import main.java.com.ubo.tp.message.ihm.component.MessageInputComponent;
+
+import java.util.Date;
+import java.util.HashSet;
+
+public class SendMessageInteractor implements MessageInputComponent.MessageSendListener {
+
+    private DataManager dataManager;
+    private User connectedUser;
+
+    public SendMessageInteractor(DataManager dataManager, User connectedUser) {
+        this.dataManager = dataManager;
+        this.connectedUser = connectedUser;
+    }
+
+    @Override
+    public void onMessageSend(String text) {
+        // Extraire les tags #canal et @user du texte
+        HashSet<String> tags = extractTags(text);
+        Message message = new Message(connectedUser, text, tags);
+        dataManager.addMessage(message);
+    }
+
+    private HashSet<String> extractTags(String text) {
+        HashSet<String> tags = new HashSet<>();
+        for (String word : text.split("\\s+")) {
+            if (word.startsWith("#") || word.startsWith("@")) {
+                tags.add(word.substring(1));
+            }
+        }
+        return tags;
+    }
+}

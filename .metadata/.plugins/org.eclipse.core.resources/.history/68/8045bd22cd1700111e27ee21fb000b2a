@@ -1,0 +1,43 @@
+package main.java.com.ubo.tp.message;
+
+import main.java.com.ubo.tp.message.core.DataManager;
+import main.java.com.ubo.tp.message.core.database.Database;
+import main.java.com.ubo.tp.message.core.database.EntityManager;
+import main.java.com.ubo.tp.message.datamodel.User;
+import main.java.com.ubo.tp.message.ihm.MessageAppMainView;
+
+import javax.swing.*;
+
+public class MessageAppLauncher {
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> {
+
+            // 1 — Créer la base de données
+            Database database = new Database();
+
+            // 2 — Créer l'EntityManager
+            EntityManager entityManager = new EntityManager(database);
+
+            // 3 — Créer le DataManager
+            DataManager dataManager = new DataManager(database, entityManager);
+
+            // 4 — Configurer le répertoire d'échange
+            // ⚠️ Changez ce chemin selon votre machine
+            dataManager.setExchangeDirectory("C:/tmp/MessageApp");
+
+            // 5 — Créer un utilisateur de test
+            // Constructeur correct : User(String userTag, String userPassword, String name)
+            User connectedUser = new User(
+                "testuser2",   // userTag (@testuser)
+                "password",   // mot de passe
+                "Test User"   // nom affiché
+            );
+
+            // 6 — Lancer la vue principale
+            MessageAppMainView mainView = 
+                new MessageAppMainView(dataManager, connectedUser);
+            mainView.showView();
+        });
+    }
+}
